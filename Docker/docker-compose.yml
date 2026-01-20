@@ -1,0 +1,184 @@
+# ============================================================================
+# Docker Compose - DigitalBank France
+# Orchestration complète du système sécurisé
+# ============================================================================
+
+version: '3.8'
+
+services:
+  # ========================================
+  # Base de données PostgreSQL
+  # ========================================
+  digitalbank-db:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: digitalbank-postgres
+    image: digitalbank/postgres:1.0
+    restart: unless-stopped
+    
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-digitalbank}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-DigitalBank2026!}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - postgres-backups:/backups
+      - ../scripts:/scripts:ro
+      - ../logs:/var/log/postgresql
+    
+    ports:
+      - "5432:5432"
+    
+    networks:
+      - digitalbank-network
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-digitalbank}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+    
+    labels:
+      com.digitalbank.service: "database"
+      com.digitalbank.tier: "backend"
+      com.digitalbank.security: "high"
+
+  # ========================================
+  # Service de backup automatique
+  # ========================================
+  digitalbank-backup:
+    image: postgres:18.1
+    container_name: digitalbank-backup
+    restart: unless-stopped
+    
+    depends_on:
+      - digitalbank-db
+    
+    environment:
+      POSTGRES_HOST: digitalbank-db
+      POSTGRES_DB: digitalbank
+      POSTGRES_USER: sofia
+      POSTGRES_PASSWORD: DigitalBank2026!
+      BACKUP_SCHEDULE: "0 2 * * *"  # 2h du matin tous les jours
+      BACKUP_RETENTION_DAYS: 30
+    
+    volumes:
+      - postgres-backups:/backups
+      - ../Backup\ &\ DRP/automated_backup.sh:/scripts/automated_backup.sh:ro
+    
+    networks:
+      - digitalbank-network
+    
+    command: >
+      bash -c "
+        apt-get update && apt-get install -y cron &&
+        echo '0 2 * * * /scripts/automated_backup.sh >> /var/log/backup.log 2>&1' | crontab - &&
+        cron -f
+      "
+    
+    labels:
+      com.digitalbank.service: "backup"
+      com.digitalbank.tier: "operations"
+
+  # ========================================
+  # Service ML Fraud Detection
+  # ========================================
+  digitalbank-ml:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile.ml
+    container_name: digitalbank-ml
+    restart: unless-stopped
+    
+    depends_on:
+      - digitalbank-db
+    
+    environment:
+      POSTGRES_HOST: digitalbank-db
+      POSTGRES_DB: digitalbank
+      POSTGRES_USER: sofia
+      POSTGRES_PASSWORD: DigitalBank2026!
+    
+    volumes:
+      - ./app:/app
+      - ml-models:/models
+    
+    networks:
+      - digitalbank-network
+    
+    command: python3 /app/predict_fraud.py --serve
+    
+    labels:
+      com.digitalbank.service: "ml-fraud-detection"
+      com.digitalbank.tier: "analytics"
+
+  # ========================================
+  # Service de monitoring
+  # ========================================
+  digitalbank-monitor:
+    image: postgres:18.1
+    container_name: digitalbank-monitor
+    restart: unless-stopped
+    
+    depends_on:
+      - digitalbank-db
+    
+    environment:
+      POSTGRES_HOST: digitalbank-db
+      POSTGRES_DB: digitalbank
+      POSTGRES_USER: sofia
+      POSTGRES_PASSWORD: DigitalBank2026!
+    
+    volumes:
+      - ./app:/app
+      - ./logs:/logs
+    
+    networks:
+      - digitalbank-network
+    
+    command: >
+      bash -c "
+        apt-get update && apt-get install -y python3 python3-pip &&
+        pip3 install psycopg2-binary &&
+        while true; do
+          python3 /app/verify_exam.py >> /logs/monitor.log 2>&1
+          sleep 3600
+        done
+      "
+    
+    labels:
+      com.digitalbank.service: "monitoring"
+      com.digitalbank.tier: "operations"
+
+# ========================================
+# Réseaux
+# ========================================
+networks:
+  digitalbank-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ========================================
+# Volumes persistants
+# ========================================
+volumes:
+  postgres-data:
+    driver: local
+    labels:
+      com.digitalbank.volume: "database"
+      
+  postgres-backups:
+    driver: local
+    labels:
+      com.digitalbank.volume: "backups"
+      
+  ml-models:
+    driver: local
+    labels:
+      com.digitalbank.volume: "ml-models"

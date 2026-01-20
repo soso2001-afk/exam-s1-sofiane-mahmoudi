@@ -1,0 +1,430 @@
+# ============================================================================
+# PLAN DE REPRISE D'ACTIVITÉ (DRP)
+# DigitalBank France - Disaster Recovery Plan
+# ============================================================================
+
+Version: 1.0
+Date: 20 janvier 2026
+Responsable: Sofia
+Classification: CONFIDENTIEL
+
+================================================================================
+1. OBJECTIFS DU PLAN
+================================================================================
+
+1.1 RTO (Recovery Time Objective)
+----------------------------------
+Temps maximum toléré pour restaurer les services:
+
+- Services critiques (Base de données):        2 heures
+- Services ML (Détection fraude):              4 heures
+- Services de monitoring:                      6 heures
+- Documentation et rapports:                   24 heures
+
+1.2 RPO (Recovery Point Objective)
+----------------------------------
+Perte de données maximum acceptable:
+
+- Données transactionnelles:                   4 heures (backup toutes les 4h)
+- Données clients:                             24 heures (backup quotidien à 2h)
+- Logs et audits:                              24 heures
+- Modèles ML:                                  7 jours (retraining hebdomadaire)
+
+1.3 Niveau de Service
+----------------------------------
+Disponibilité cible: 99.9% (8.76 heures d'indisponibilité/an)
+
+
+================================================================================
+2. ARCHITECTURE DE SAUVEGARDE
+================================================================================
+
+2.1 Stratégie de Backup
+----------------------------------
+Règle 3-2-1:
+  ✅ 3 copies des données
+  ✅ 2 supports différents (disque + cloud)
+  ✅ 1 copie hors site
+
+2.2 Types de Backup
+----------------------------------
+
+BACKUP COMPLET (Daily - 2h00)
+  - Base de données PostgreSQL complète
+  - Fichiers RGPD (cartographie, consentements)
+  - Modèles ML (Random Forest, Isolation Forest)
+  - Configuration système
+  - Rétention: 30 jours
+
+BACKUP INCRÉMENTAL (Toutes les 4h)
+  - Transactions nouvelles
+  - Login attempts
+  - Audit logs
+  - Rétention: 7 jours
+
+BACKUP DIFFÉRENTIEL (Hebdomadaire - Dimanche 2h00)
+  - Snapshot complet de la semaine
+  - Archivage long terme
+  - Rétention: 1 an
+
+2.3 Localisation des Backups
+----------------------------------
+
+PRIMARY:
+  - Volume Docker: postgres-backups
+  - Chemin: /backups
+  - Type: Disque local SSD
+
+SECONDARY:
+  - Serveur de fichiers réseau
+  - Protocole: NFS/CIFS
+  - Encryption: AES-256
+
+TERTIARY (Hors site):
+  - Cloud Storage (AWS S3 / Azure Blob)
+  - Région: EU-West (conformité RGPD)
+  - Versioning: Activé
+  - Encryption: Server-side
+
+
+================================================================================
+3. SCÉNARIOS DE SINISTRE
+================================================================================
+
+3.1 Scénario 1: Corruption de Base de Données
+----------------------------------
+
+SYMPTÔMES:
+  - Erreurs SQL répétées
+  - Transactions échouées
+  - Données incohérentes
+
+PROCÉDURE DE RÉCUPÉRATION:
+
+  Étape 1: Isolation
+    $ docker-compose stop digitalbank-db
+    $ docker-compose logs digitalbank-db > incident_logs.txt
+
+  Étape 2: Diagnostic
+    $ docker exec digitalbank-postgres pg_dumpall --schema-only > schema_check.sql
+    $ docker exec digitalbank-postgres psql -U sofia -d digitalbank -c "\dt+"
+
+  Étape 3: Restauration
+    $ ./restore_database.sh -a
+    
+  Étape 4: Vérification
+    $ docker exec digitalbank-postgres python3 /app/verify_exam.py
+    
+  Étape 5: Redémarrage
+    $ docker-compose up -d digitalbank-db
+
+TEMPS ESTIMÉ: 45 minutes
+RTO RESPECTÉ: ✅ < 2 heures
+
+3.2 Scénario 2: Ransomware / Cyberattaque
+----------------------------------
+
+SYMPTÔMES:
+  - Fichiers chiffrés par malware
+  - Demande de rançon
+  - Accès systèmes bloqué
+
+PROCÉDURE DE RÉCUPÉRATION:
+
+  Étape 1: Isolation immédiate
+    $ docker-compose down
+    $ docker network disconnect digitalbank-network digitalbank-postgres
+    
+  Étape 2: Notification
+    - Alerter CNIL (72h max - Art. 33 RGPD)
+    - Contacter DPO
+    - Informer clients concernés
+    
+  Étape 3: Investigation forensique
+    $ docker logs digitalbank-postgres > forensic_db.log
+    $ docker logs digitalbank-backup > forensic_backup.log
+    $ python3 analyze_logs.py --forensic
+    
+  Étape 4: Restauration depuis backup propre
+    - Identifier dernier backup non compromis
+    - Vérifier intégrité (checksum SHA256)
+    $ ./restore_database.sh -f digitalbank_backup_YYYYMMDD_HHMMSS.sql.gz
+    
+  Étape 5: Recréation environnement sain
+    $ docker system prune -a --volumes
+    $ docker-compose build --no-cache
+    $ docker-compose up -d
+    
+  Étape 6: Tests de sécurité
+    $ python3 verify_exam.py
+    $ python3 verify_rgpd.py
+    $ python3 test_network_security.py
+
+TEMPS ESTIMÉ: 4-6 heures
+RTO: ⚠️ Peut dépasser objectif selon gravité
+
+3.3 Scénario 3: Panne Matérielle (Serveur)
+----------------------------------
+
+SYMPTÔMES:
+  - Serveur inaccessible
+  - Disque dur défaillant
+  - Mémoire corrompue
+
+PROCÉDURE DE RÉCUPÉRATION:
+
+  Étape 1: Migration vers nouveau serveur
+    - Provisionner nouveau serveur
+    - Installer Docker + Docker Compose
+    
+  Étape 2: Récupération backup depuis cloud
+    $ aws s3 sync s3://digitalbank-backups/latest /backups/
+    # OU
+    $ az storage blob download-batch --source backups --destination /backups/
+    
+  Étape 3: Déploiement
+    $ git clone <repository>
+    $ cd digitalbank
+    $ docker-compose up -d
+    
+  Étape 4: Restauration données
+    $ ./restore_database.sh -a
+    
+  Étape 5: Tests complets
+    $ docker-compose exec digitalbank-db python3 /app/verify_exam.py
+
+TEMPS ESTIMÉ: 3-4 heures
+RTO RESPECTÉ: ✅ < 4 heures
+
+3.4 Scénario 4: Erreur Humaine (Suppression accidentelle)
+----------------------------------
+
+SYMPTÔMES:
+  - Table ou données supprimées
+  - Modifications non intentionnelles
+  - Perte de configuration
+
+PROCÉDURE DE RÉCUPÉRATION:
+
+  Étape 1: Stop immédiat
+    $ docker-compose stop digitalbank-db
+    
+  Étape 2: Évaluation de la perte
+    - Identifier données manquantes
+    - Déterminer moment de la suppression
+    
+  Étape 3: Restauration sélective
+    Option A - Table spécifique:
+      $ pg_restore -t customers backup_file.sql.gz
+      
+    Option B - Requête SQL:
+      $ psql -c "INSERT INTO customers SELECT * FROM backup_customers WHERE ..."
+      
+  Étape 4: Validation
+    $ python3 /app/verify_exam.py
+    
+  Étape 5: Audit
+    - Logger incident dans audit_logs
+    - Mise à jour formation équipe
+
+TEMPS ESTIMÉ: 30-60 minutes
+RTO RESPECTÉ: ✅ < 2 heures
+
+
+================================================================================
+4. PROCÉDURES DE RESTAURATION DOCKER
+================================================================================
+
+4.1 Commandes Rapides
+----------------------------------
+
+# Lister les backups disponibles
+./restore_database.sh -l
+
+# Restaurer le backup le plus récent
+./restore_database.sh -a
+
+# Restaurer un backup spécifique
+./restore_database.sh -f digitalbank_backup_20260120_020000.sql.gz
+
+# Vérifier l'état du système
+docker-compose ps
+docker-compose logs -f
+
+# Redémarrer tous les services
+docker-compose restart
+
+# Reconstruction complète
+docker-compose down -v
+docker-compose up -d --build
+
+4.2 Vérification Post-Restauration
+----------------------------------
+
+# Test de connexion
+docker exec digitalbank-postgres pg_isready -U sofia -d digitalbank
+
+# Compte des tables
+docker exec digitalbank-postgres psql -U sofia -d digitalbank \
+  -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public';"
+
+# Vérification chiffrement
+docker exec digitalbank-postgres psql -U sofia -d digitalbank \
+  -c "SELECT COUNT(*) FROM customers WHERE email_encrypted IS NOT NULL;"
+
+# Test RGPD
+docker exec digitalbank-postgres python3 /app/verify_rgpd.py
+
+# Test ML
+docker exec digitalbank-ml python3 /app/predict_fraud.py
+
+4.3 Monitoring en Continu
+----------------------------------
+
+# Logs temps réel
+docker-compose logs -f digitalbank-db
+
+# Métriques PostgreSQL
+docker exec digitalbank-postgres psql -U sofia -d digitalbank \
+  -c "SELECT * FROM pg_stat_database WHERE datname = 'digitalbank';"
+
+# Status des backups
+docker exec digitalbank-backup ls -lh /backups/
+
+
+================================================================================
+5. TESTS DU PLAN DE REPRISE
+================================================================================
+
+5.1 Calendrier de Tests
+----------------------------------
+
+TESTS MENSUELS:
+  - Restauration depuis backup quotidien
+  - Vérification intégrité checksums
+  - Test de connectivité cloud
+
+TESTS TRIMESTRIELS:
+  - Simulation cyberattaque complète
+  - Restauration sur environnement vierge
+  - Test de bascule serveur
+
+TESTS ANNUELS:
+  - Test de reprise site distant
+  - Exercice grandeur nature
+  - Audit externe DRP
+
+5.2 Checklist de Test
+----------------------------------
+
+Avant le test:
+  [ ] Notifier l'équipe
+  [ ] Préparer environnement de test
+  [ ] Documenter l'état actuel
+  [ ] Synchroniser backup cloud
+
+Pendant le test:
+  [ ] Chronomètre démarré
+  [ ] Logs activés
+  [ ] Suivi procédure DRP
+  [ ] Notes des problèmes
+
+Après le test:
+  [ ] Vérification complète
+  [ ] Calcul RTO/RPO réels
+  [ ] Rapport d'incident
+  [ ] Mise à jour DRP si nécessaire
+
+
+================================================================================
+6. CONTACTS D'URGENCE
+================================================================================
+
+ÉQUIPE TECHNIQUE
+----------------------------------
+Responsable DRP:        Sofia          sofia@digitalbank.fr
+DBA PostgreSQL:         [À définir]    dba@digitalbank.fr
+Admin Système:          [À définir]    sysadmin@digitalbank.fr
+Responsable Sécurité:   [À définir]    security@digitalbank.fr
+
+MANAGEMENT
+----------------------------------
+CTO:                    [À définir]    cto@digitalbank.fr
+DPO (RGPD):             [À définir]    dpo@digitalbank.fr
+Directeur Général:      [À définir]    ceo@digitalbank.fr
+
+EXTERNE
+----------------------------------
+Support Docker:         support.docker.com
+Hébergeur Cloud:        [AWS/Azure Support]
+CNIL (violation RGPD):  +33 1 53 73 22 22
+ANSSI (cyberattaque):   alerte@ssi.gouv.fr
+
+
+================================================================================
+7. MAINTENANCE DU PLAN
+================================================================================
+
+7.1 Revue Régulière
+----------------------------------
+- Mensuelle: Vérification procédures
+- Trimestrielle: Test complet
+- Annuelle: Audit externe
+
+7.2 Mise à Jour
+----------------------------------
+Le DRP doit être mis à jour suite à:
+  - Changement infrastructure
+  - Nouvelle application
+  - Incident de sécurité
+  - Résultat test insatisfaisant
+  - Évolution réglementaire RGPD
+
+7.3 Formation
+----------------------------------
+Tout nouveau membre de l'équipe doit:
+  - Lire le DRP complet
+  - Participer à simulation
+  - Valider connaissance procédures
+
+
+================================================================================
+8. ANNEXES
+================================================================================
+
+ANNEXE A: Scripts Automatisés
+  - automated_backup.sh
+  - restore_database.sh
+  - verify_exam.py
+  - verify_rgpd.py
+
+ANNEXE B: Documentation Docker
+  - docker-compose.yml
+  - Dockerfile
+  - Dockerfile.ml
+
+ANNEXE C: Logs et Rapports
+  - backup_log.txt
+  - restore_report_*.txt
+  - backup_report_*.json
+
+ANNEXE D: Conformité
+  - RGPD Art. 32 (Sécurité du traitement)
+  - RGPD Art. 33 (Notification violation)
+  - ISO 27001 (Gestion continuité)
+
+
+================================================================================
+HISTORIQUE DES RÉVISIONS
+================================================================================
+
+Version 1.0 - 20/01/2026 - Sofia
+  - Création initiale du DRP
+  - Définition RTO/RPO
+  - 4 scénarios de sinistre
+  - Procédures Docker
+  - Tests et maintenance
+
+================================================================================
+FIN DU PLAN DE REPRISE D'ACTIVITÉ
+================================================================================

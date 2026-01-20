@@ -1,0 +1,23 @@
+====================================================================================================
+RAPPORT D'ANALYSE DE SÉCURITÉ - DigitalBank France
+====================================================================================================
+
+Date: 2026-01-19 16:28:24
+Analysé par: Sofia
+
+📊 STATISTIQUES GLOBALES
+   - IP suspectes connues (CSV): 7
+   - Menaces détectées: 1
+
+🚨 DÉTAILS DES MENACES DÉTECTÉES
+----------------------------------------------------------------------------------------------------
+
+IP: 45.123.45.67
+   Email ciblé: jean.dupont@email.fr
+   Tentatives échouées: 3
+   Niveau de menace: HIGH
+   User-Agent: Python-requests
+   Première tentative: 2026-01-19 14:57:16.323555
+   Dernière tentative: 2026-01-19 14:57:16.323555
+   Dans CSV suspect: OUI
+----------------------------------------------------------------------------------------------------

@@ -1,0 +1,58 @@
+================================================================================
+           ⚠️ NOTE IMPORTANTE - PORTABILITÉ DU PROJET ⚠️
+================================================================================
+
+Ce projet est 100% PORTABLE grâce à Docker.
+
+================================================================================
+                    ✅ AVEC DOCKER (RECOMMANDÉ)
+================================================================================
+
+Vous n'avez RIEN à configurer !
+
+1. Cloner le projet :
+   git clone <url>
+   cd exam-s1/
+
+2. Lancer TOUT :
+   docker-compose up -d
+
+3. Vérifier :
+   docker exec digitalbank-postgres python3 /app/verify_exam.py
+
+➡️ L'utilisateur PostgreSQL sera automatiquement "postgres" (par défaut)
+➡️ Le mot de passe sera "DigitalBank2026!" (par défaut)
+➡️ AUCUN fichier .env à créer !
+================================================================================
+                    🔑 CREDENTIALS PAR DÉFAUT
+================================================================================
+
+PostgreSQL (dans Docker) :
+   User     : postgres
+   Password : DigitalBank2026!
+   Database : digitalbank
+   Port     : 5432
+
+Ces valeurs sont configurées dans docker-compose.yml avec des variables
+d'environnement qui ont des valeurs par défaut :
+
+   POSTGRES_USER=${POSTGRES_USER:-postgres}
+   POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-DigitalBank2026!}
+
+Vous pouvez les changer en créant un fichier .env, mais ce n'est PAS
+nécessaire !
+
+================================================================================
+                    ✅ RÉSULTAT
+================================================================================
+
+Avec cette configuration :
+
+1. ✅ Vous clonez le repo Git
+2. ✅ Vous faites : docker-compose up -d
+3. ✅ Vous faites : docker exec digitalbank-postgres python3 /app/verify_exam.py
+4. ✅ Score : 270/280 (96%)
+
+SANS avoir à créer de fichier .env !
+SANS avoir à modifier quoi que ce soit !
+

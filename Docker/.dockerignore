@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+*.out
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation non essentielle (TOUS LES .md SONT NÉCESSAIRES POUR LA VÉRIFICATION)
+# *.md
+# !README.md
+
+# Tests
+tests/
+test_*.py
+*_test.py
+
+# PDF et fichiers volumineux
+*.pdf
+Etude_de_Cas_PRATIQUE_*.pdf
+readme_etude_de_cas_*.pdf
+
+# Backups (ne pas inclure dans l'image)
+backups/
+*.bak
+*.backup
+
+# Modèles ML volumineux (copier sélectivement)
+# *.pkl
+
+# CSV volumineux
+# sample_transactions.csv

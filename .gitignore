@@ -1,0 +1,188 @@
+# 🏦 DigitalBank - Fichiers à NE PAS commiter sur Git
+
+# ========================================
+# 1. FICHIERS SENSIBLES (⚠️ SÉCURITÉ)
+# ========================================
+
+# Variables d'environnement avec mots de passe
+.env
+*.env
+!.env.example
+
+# Clés de chiffrement
+*.key
+*.pem
+*.crt
+encryption_key.txt
+
+# Backups base de données
+*.sql.gz
+*.dump
+*.backup
+backup_*.tar.gz
+digitalbank_backup_*.sql
+
+# Logs avec données sensibles
+*.log
+logs/
+backup_log.txt
+restore_log.txt
+
+# ========================================
+# 2. FICHIERS GÉNÉRÉS (⏱️ BUILD)
+# ========================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environnements virtuels Python
+.venv/
+venv/
+ENV/
+env/
+
+# Machine Learning models
+*.pkl
+*.h5
+*.model
+models/
+mlruns/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# ========================================
+# 3. FICHIERS DOCKER
+# ========================================
+
+# Volumes Docker (données persistantes)
+docker-volumes/
+postgres-data/
+postgres-backups/
+ml-models/
+
+# ========================================
+# 4. FICHIERS SYSTÈME
+# ========================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+# ========================================
+# 5. IDEs & ÉDITEURS
+# ========================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ========================================
+# 6. FICHIERS TEMPORAIRES
+# ========================================
+
+# Fichiers temporaires généraux
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# ========================================
+# 7. DONNÉES & RAPPORTS (⏱️ GÉNÉRATION)
+# ========================================
+
+# Rapports générés automatiquement
+backup_report_*.json
+restore_report_*.json
+rgpd_report_*.json
+security_report_*.txt
+
+# Données exportées
+exports/
+output/
+data_exports/
+
+# ========================================
+# ✅ FICHIERS À COMMITER (explicites)
+# ========================================
+
+# Configuration exemples (sans mots de passe)
+!.env.example
+
+# Documentation
+!README*.md
+!*.txt
+!GUIDE_*.txt
+!DRP_*.txt
+!RECAP_*.txt
+
+# Scripts
+!*.sh
+!*.py
+!*.sql
+
+# Docker
+!Dockerfile
+!Dockerfile.*
+!docker-compose.yml
+!.dockerignore
+
+# CSV (données échantillons)
+!sample_transactions.csv
+!suspect_ips.csv
+
+# Configuration
+!config.py
+!requirements.txt

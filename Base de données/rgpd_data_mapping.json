@@ -1,0 +1,392 @@
+{
+  "customers": {
+    "table_name": "customers",
+    "description": "Informations clients",
+    "personal_data": [
+      {
+        "column": "customer_id",
+        "type": "Identifiant",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "first_name",
+        "type": "Prénom",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "last_name",
+        "type": "Nom",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "email_encrypted",
+        "type": "Email",
+        "category": "Donnée de contact",
+        "sensitivity": "Sensible",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "phone_encrypted",
+        "type": "Téléphone",
+        "category": "Donnée de contact",
+        "sensitivity": "Sensible",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "address_encrypted",
+        "type": "Adresse",
+        "category": "Donnée de localisation",
+        "sensitivity": "Sensible",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ]
+      },
+      {
+        "column": "date_of_birth_encrypted",
+        "type": "Date de naissance",
+        "category": "Donnée sensible",
+        "sensitivity": "Très sensible",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access",
+          "Rectification",
+          "Erasure",
+          "Portability"
+        ],
+        "note": "Peut révéler l'âge - protection renforcée"
+      },
+      {
+        "column": "created_at",
+        "type": "Date de création",
+        "category": "Métadonnée",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      }
+    ],
+    "retention_period": "10 ans après clôture du compte (obligation légale)",
+    "legal_basis": "Exécution du contrat (Art. 6.1.b RGPD)",
+    "data_controller": "DigitalBank France",
+    "dpo_contact": "dpo@digitalbank.fr"
+  },
+  "accounts": {
+    "table_name": "accounts",
+    "description": "Comptes bancaires",
+    "personal_data": [
+      {
+        "column": "account_id",
+        "type": "Identifiant compte",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      },
+      {
+        "column": "customer_id",
+        "type": "Lien client",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      },
+      {
+        "column": "account_number_encrypted",
+        "type": "Numéro de compte",
+        "category": "Donnée financière",
+        "sensitivity": "Très sensible",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ],
+        "note": "Secret bancaire - protection maximale"
+      },
+      {
+        "column": "account_type",
+        "type": "Type de compte",
+        "category": "Donnée financière",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      },
+      {
+        "column": "balance",
+        "type": "Solde",
+        "category": "Donnée financière",
+        "sensitivity": "Très sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ],
+        "note": "Révèle la situation financière"
+      }
+    ],
+    "retention_period": "10 ans après clôture (obligation légale banque)",
+    "legal_basis": "Exécution du contrat + Obligation légale (Art. 6.1.b et 6.1.c)",
+    "data_controller": "DigitalBank France",
+    "dpo_contact": "dpo@digitalbank.fr"
+  },
+  "cards": {
+    "table_name": "cards",
+    "description": "Cartes bancaires",
+    "personal_data": [
+      {
+        "column": "card_id",
+        "type": "Identifiant carte",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      },
+      {
+        "column": "account_id",
+        "type": "Lien compte",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      },
+      {
+        "column": "card_number_encrypted",
+        "type": "Numéro de carte",
+        "category": "Donnée financière - PCI-DSS",
+        "sensitivity": "Critique",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [
+          "Access"
+        ],
+        "note": "Données de paiement - PCI-DSS Level 1"
+      },
+      {
+        "column": "cvv_encrypted",
+        "type": "Code CVV",
+        "category": "Donnée financière - PCI-DSS",
+        "sensitivity": "Critique",
+        "encrypted": true,
+        "encryption_method": "PGP Symmetric",
+        "rgpd_right": [],
+        "note": "Ne jamais stocker en clair - PCI-DSS interdit"
+      },
+      {
+        "column": "expiry_date",
+        "type": "Date d'expiration",
+        "category": "Donnée financière",
+        "sensitivity": "Sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      }
+    ],
+    "retention_period": "3 mois après expiration de la carte",
+    "legal_basis": "Exécution du contrat (Art. 6.1.b)",
+    "data_controller": "DigitalBank France",
+    "dpo_contact": "dpo@digitalbank.fr",
+    "additional_compliance": "PCI-DSS Level 1"
+  },
+  "transactions": {
+    "table_name": "transactions",
+    "description": "Historique des transactions",
+    "personal_data": [
+      {
+        "column": "transaction_id",
+        "type": "Identifiant transaction",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      },
+      {
+        "column": "account_id",
+        "type": "Lien compte",
+        "category": "Donnée d'identification",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      },
+      {
+        "column": "amount",
+        "type": "Montant",
+        "category": "Donnée financière",
+        "sensitivity": "Très sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ],
+        "note": "Révèle les habitudes de consommation"
+      },
+      {
+        "column": "merchant_name",
+        "type": "Nom du marchand",
+        "category": "Donnée comportementale",
+        "sensitivity": "Sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ],
+        "note": "Peut révéler des informations sensibles (santé, religion, etc.)"
+      },
+      {
+        "column": "location",
+        "type": "Localisation",
+        "category": "Donnée de géolocalisation",
+        "sensitivity": "Très sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ],
+        "note": "Géolocalisation - Art. 9 RGPD si révèle déplacements"
+      },
+      {
+        "column": "timestamp",
+        "type": "Date et heure",
+        "category": "Donnée temporelle",
+        "sensitivity": "Sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Portability"
+        ]
+      }
+    ],
+    "retention_period": "10 ans (obligation légale anti-blanchiment)",
+    "legal_basis": "Obligation légale (Art. 6.1.c) + Intérêt légitime (Art. 6.1.f)",
+    "data_controller": "DigitalBank France",
+    "dpo_contact": "dpo@digitalbank.fr",
+    "additional_compliance": "Directive Anti-Blanchiment (AML)"
+  },
+  "login_attempts": {
+    "table_name": "login_attempts",
+    "description": "Tentatives de connexion",
+    "personal_data": [
+      {
+        "column": "attempt_id",
+        "type": "Identifiant tentative",
+        "category": "Métadonnée",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      },
+      {
+        "column": "username",
+        "type": "Nom d'utilisateur",
+        "category": "Donnée d'identification",
+        "sensitivity": "Sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Erasure"
+        ]
+      },
+      {
+        "column": "ip_address",
+        "type": "Adresse IP",
+        "category": "Donnée de connexion",
+        "sensitivity": "Sensible",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access",
+          "Erasure"
+        ],
+        "note": "Donnée personnelle selon CJUE - Art. 6.1.f"
+      },
+      {
+        "column": "attempt_time",
+        "type": "Horodatage",
+        "category": "Métadonnée",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      },
+      {
+        "column": "success",
+        "type": "Succès/Échec",
+        "category": "Métadonnée",
+        "sensitivity": "Normal",
+        "encrypted": false,
+        "rgpd_right": [
+          "Access"
+        ]
+      }
+    ],
+    "retention_period": "6 mois (sécurité)",
+    "legal_basis": "Intérêt légitime - Sécurité (Art. 6.1.f)",
+    "data_controller": "DigitalBank France",
+    "dpo_contact": "dpo@digitalbank.fr"
+  }
+}

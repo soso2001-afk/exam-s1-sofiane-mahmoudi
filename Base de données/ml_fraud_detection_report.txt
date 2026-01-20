@@ -1,0 +1,31 @@
+
+================================================================================
+RAPPORT DE DÉTECTION DE FRAUDES - MACHINE LEARNING
+DigitalBank France
+================================================================================
+
+📅 Date: 2026-01-19 16:42:12
+👤 Analyste: Sofia
+
+📊 DATASET
+   - Transactions totales: 50,000
+   - Transactions réelles: 30
+   - Transactions synthétiques: 49,970
+   - Fraudes totales: 948 (1.90%)
+
+🧪 DONNÉES D'ENTRAÎNEMENT
+   - Train: 40,000 samples
+   - Test: 10,000 samples
+   - Features: 12
+
+🌲 RANDOM FOREST
+   - N estimateurs: 100
+   - Max depth: 10
+   - Class weight: balanced
+
+🌳 ISOLATION FOREST
+   - N estimateurs: 100
+   - Contamination: 2.0%
+
+✅ Modèles entraînés et sauvegardés avec succès!
+================================================================================
